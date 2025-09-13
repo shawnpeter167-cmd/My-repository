@@ -1,0 +1,260 @@
+<!--
+Filename: index.html
+Purpose: Single-file, production-ready static website you can upload to GitHub Pages or Netlify.
+How to use:
+ 1. Save this file as index.html (or copy into your repo).
+ 2. Create a GitHub repo named <your-repo> and push this file (or drop into Netlify drag-and-drop deploy).
+ 3. Site will be available at https://<username>.github.io/<your-repo>/ or https://<your-site>.netlify.app
+
+What it includes:
+ - Mobile-responsive layout (hero, features, examples, contact)
+ - Simple client-side CMS: open /?admin to edit site copy (stored in localStorage) — no backend required
+ - Image placeholders (use your own images in /assets/ and update srcs)
+ - Email capture (front-end only; replace with your email service or Netlify Forms for production)
+ - Clear comments showing where to plug in AI model integration or hosting endpoints
+
+Notes about AI features:
+ - This is a static site scaffold. To actually "generate AI models" or run model training, you'll need a server-side component or third-party API (e.g., deploy model endpoints on Hugging Face, Replicate, or a paid AI-hosting service). The site includes a placeholder JS function `callAI()` where you can hook an API call.
+ - For full user sign-up, payments, or model training management you'll later add serverless functions (Netlify Functions) or a small backend.
+
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Celebify-style AI Tools — Your AI Playground</title>
+  <meta name="description" content="AI-powered tools and demo site. Edit content at /?admin and deploy to Netlify or GitHub Pages." />
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#7c3aed;--muted:#9aa4b2;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,#071029 0%, #081126 100%);color:#e6eef8;line-height:1.4}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:700}
+    nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:15px}
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-top:28px}
+    .card{background:var(--card);padding:22px;border-radius:16px;box-shadow:0 6px 24px rgba(2,6,23,0.6)}
+    h1{font-size:28px;margin:0 0 10px}
+    p.lead{color:var(--muted);margin:0 0 18px}
+    .cta{display:flex;gap:12px}
+    .btn{padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#4f46e5);border:none;color:white;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+    .feature{background:var(--glass);padding:12px;border-radius:10px}
+    .right-demo{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:18px;border-radius:12px}
+    .demo-window{height:320px;background:#020617;border-radius:8px;padding:12px;overflow:auto}
+    footer{margin-top:32px;color:var(--muted);font-size:14px}
+    @media (max-width:920px){.hero{grid-template-columns:1fr}.features{grid-template-columns:repeat(2,1fr)}.right-demo{order:-1}}
+    @media (max-width:560px){.features{grid-template-columns:1fr}}
+    /* admin banner */
+    .admin-banner{background:#06304a;padding:10px;border-radius:8px;margin-bottom:12px;color:#cfeffd}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);background:transparent;color:inherit}
+    label{font-size:13px;color:var(--muted)}
+    .form-row{display:flex;gap:10px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <div style="font-weight:700">YourAI Studio</div>
+          <div class="muted small">Launch AI demos · Collect users · Iterate</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#demo">Demo</a>
+        <a href="#contact">Contact</a>
+        <a href="/?admin">Admin</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div id="adminBanner" class="admin-banner" style="display:none">Admin mode — edit content below and click Save</div>
+          <div class="card">
+            <h1 id="siteTitle">Create AI avatars & celebrity-style effects</h1>
+            <p class="lead" id="siteTag">Generate face stylizations, short voice demos, and AI-powered video filters — deploy fast, test free.</p>
+            <div class="cta">
+              <button class="btn" id="tryBtn">Try Demo</button>
+              <button class="btn ghost" id="deployBtn">Deploy to Netlify</button>
+            </div>
+            <div class="features" style="margin-top:16px">
+              <div class="feature"><strong>Instant demos</strong><div class="muted small">Showcase AI outputs in seconds</div></div>
+              <div class="feature"><strong>Own your data</strong><div class="muted small">Store configs in browser or connect a backend</div></div>
+              <div class="feature"><strong>Free hosting ready</strong><div class="muted small">Drop into Netlify or GitHub Pages</div></div>
+            </div>
+          </div>
+        </div>
+        <aside class="right-demo card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div class="muted small">Live demo</div>
+            <div class="muted small">No credit card required</div>
+          </div>
+          <div class="demo-window" id="demoWindow">
+            <div class="muted small">No AI endpoint connected. Click "Run AI demo" below to simulate output.</div>
+            <pre id="demoOut" style="white-space:pre-wrap;margin-top:8px"></pre>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn" id="runAiBtn">Run AI demo</button>
+            <button class="btn ghost" id="editContentBtn">Edit Content</button>
+          </div>
+        </aside>
+      </section>
+
+      <section id="features" style="margin-top:20px">
+        <div class="card">
+          <h2>How it works</h2>
+          <ol class="muted small">
+            <li>Customize the site via /?admin (content stored in your browser).</li>
+            <li>Hook the `callAI()` function in script to your AI endpoint (Hugging Face, Replicate, etc.)</li>
+            <li>Deploy static files to Netlify or GitHub Pages; add functions later for payments and training.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="demo" style="margin-top:18px">
+        <div class="card">
+          <h2>AI Demo playground</h2>
+          <p class="muted small">This demo simulates calling an AI model. Replace the placeholder with a real API call.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <input id="demoPrompt" placeholder="Enter a demo prompt (e.g. transform this face to neon style)" />
+            <button class="btn" id="runBtn">Run AI</button>
+          </div>
+          <div style="margin-top:12px" id="demoResult"></div>
+        </div>
+      </section>
+
+      <section id="contact" style="margin-top:18px">
+        <div class="card">
+          <h2>Get early access</h2>
+          <p class="muted small">Drop your email and we'll notify you — or replace this with Netlify forms / Mailchimp integration.</p>
+          <div style="margin-top:8px">
+            <div class="form-row">
+              <input id="emailInput" placeholder="you@example.com" />
+              <button class="btn" id="joinBtn">Join Waitlist</button>
+            </div>
+            <div id="joinMsg" class="muted small" style="margin-top:8px"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="muted small">Built for rapid testing. Deploy to GitHub Pages or Netlify for free hosting.</div>
+    </footer>
+  </div>
+
+  <!-- Admin modal (client-side) -->
+  <div id="adminModal" style="display:none"></div>
+
+  <script>
+    // Load editable content from localStorage
+    const defaults = {
+      siteTitle: 'Create AI avatars & celebrity-style effects',
+      siteTag: 'Generate face stylizations, short voice demos, and AI-powered video filters — deploy fast, test free.'
+    }
+    function loadContent(){
+      const s = JSON.parse(localStorage.getItem('siteContent')||'{}')
+      document.getElementById('siteTitle').innerText = s.siteTitle||defaults.siteTitle
+      document.getElementById('siteTag').innerText = s.siteTag||defaults.siteTag
+    }
+    function saveContent(obj){
+      localStorage.setItem('siteContent', JSON.stringify(obj))
+      loadContent()
+    }
+    loadContent()
+
+    // Admin UI available at ?admin
+    const params = new URLSearchParams(window.location.search)
+    if(params.has('admin')){
+      document.getElementById('adminBanner').style.display='block'
+      showAdminEditor()
+    }
+    function showAdminEditor(){
+      const card = document.querySelector('.hero .card')
+      const editor = document.createElement('div')
+      editor.className='card'
+      editor.style.marginTop='12px'
+      editor.innerHTML = `
+        <h3>Edit site content (saved in your browser)</h3>
+        <label>Title</label>
+        <input id="editTitle" />
+        <label>Tagline</label>
+        <textarea id="editTag" rows="3"></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button class="btn" id="saveContentBtn">Save</button>
+          <button class="btn ghost" id="resetContentBtn">Reset</button>
+        </div>
+        <div class="muted small" style="margin-top:8px">Note: this is a simple client-side editor. For multi-user editing, add a backend or use a headless CMS.</div>
+      `
+      card.parentNode.insertBefore(editor, card.nextSibling)
+      document.getElementById('editTitle').value = (JSON.parse(localStorage.getItem('siteContent')||'{}').siteTitle)||defaults.siteTitle
+      document.getElementById('editTag').value = (JSON.parse(localStorage.getItem('siteContent')||'{}').siteTag)||defaults.siteTag
+      document.getElementById('saveContentBtn').onclick = ()=>{
+        saveContent({siteTitle:document.getElementById('editTitle').value, siteTag:document.getElementById('editTag').value})
+        alert('Saved locally in your browser. Deploy to make public edits persistent across devices.')
+      }
+      document.getElementById('resetContentBtn').onclick = ()=>{
+        localStorage.removeItem('siteContent');location.href='/'
+      }
+    }
+
+    // Demo simulation: Replace callAI() with your API integration.
+    async function callAI(prompt){
+      // ---------- Replace this with a real API call ----------
+      // Example (pseudo):
+      // const r = await fetch('https://api.your-ai-host.com/generate',{method:'POST',body:JSON.stringify({prompt})})
+      // return await r.json()
+      await new Promise(r=>setTimeout(r,700))
+      return {text: 'Simulated AI output for: "'+prompt+'"\n(Replace callAI() with a real API call to return model outputs.)'}
+      // ------------------------------------------------------
+    }
+
+    document.getElementById('runBtn').addEventListener('click', async ()=>{
+      const p = document.getElementById('demoPrompt').value || 'Show a neon portrait of a smiling person.'
+      document.getElementById('demoResult').innerText = 'Running...'
+      try{
+        const out = await callAI(p)
+        document.getElementById('demoResult').innerText = out.text || JSON.stringify(out)
+      }catch(e){document.getElementById('demoResult').innerText = 'Error: '+e.message}
+    })
+
+    // Right side demo
+    document.getElementById('runAiBtn').addEventListener('click', async ()=>{
+      const demo = document.getElementById('demoOut')
+      demo.innerText = 'Running simulated AI demo...'
+      const o = await callAI('Live demo')
+      demo.innerText = o.text
+    })
+
+    // Join waitlist (front-end only)
+    document.getElementById('joinBtn').addEventListener('click', ()=>{
+      const email = document.getElementById('emailInput').value
+      if(!email || !email.includes('@')){document.getElementById('joinMsg').innerText='Enter a valid email';return}
+      // For production: replace with Netlify Forms, Mailchimp API, or serverless function
+      const stored = JSON.parse(localStorage.getItem('waitlist')||'[]')
+      stored.push({email,ts:Date.now()})
+      localStorage.setItem('waitlist', JSON.stringify(stored))
+      document.getElementById('joinMsg').innerText='Thanks! You\'re on the list (stored locally).'
+    })
+
+    // Quick deploy button (helpful link)
+    document.getElementById('deployBtn').addEventListener('click', ()=>{
+      window.open('https://app.netlify.com/drop', '_blank')
+    })
+
+    // Edit content button
+    document.getElementById('editContentBtn').addEventListener('click', ()=>{location.href='/?admin'})
+    document.getElementById('tryBtn').addEventListener('click', ()=>{document.getElementById('runAiBtn').click()})
+  </script>
+</body>
+</html>
